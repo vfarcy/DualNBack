@@ -64,7 +64,7 @@ Le message final présente la moyenne des deux pourcentages, arrondie à l'entie
 
 ## Publication GitHub Pages
 
-GitHub Pages est configuré pour publier le contenu de la racine de la branche `main`. Chaque push sur cette branche déclenche automatiquement la construction et le déploiement du site, notamment de `index.html` :
+Le workflow [Déployer le jeu](.github/workflows/deploy.yml) publie `index.html` sur GitHub Pages. Chaque push sur la branche `main` déclenche automatiquement la préparation et le déploiement du site :
 
 ```sh
 git add index.html
@@ -72,9 +72,10 @@ git commit -m "Mettre à jour le jeu"
 git push origin main
 ```
 
-Le suivi de la construction et du déploiement est disponible dans l'onglet **Actions** du dépôt, sous « pages build and deployment ». Une fois le déploiement terminé, le jeu est accessible à l'adresse <https://vfarcy.github.io/DualNBack/>. Les modifications sur une autre branche ne sont pas publiées tant qu'elles ne sont pas intégrées à `main`.
+Dans les paramètres **Pages** du dépôt, la source doit être réglée sur **GitHub Actions**. Le suivi est disponible dans l'onglet **Actions**, sous « Déployer le jeu » ; le workflow peut aussi y être lancé manuellement. Une fois le déploiement terminé, le jeu est accessible à l'adresse <https://vfarcy.github.io/DualNBack/>. Les modifications sur une autre branche ne sont pas publiées tant qu'elles ne sont pas intégrées à `main`.
 
 ## Structure
 
 - [index.html](index.html) : interface, styles, guide et logique du jeu.
+- [.github/workflows/deploy.yml](.github/workflows/deploy.yml) : déploiement automatique sur GitHub Pages.
 - [README.md](README.md) : présentation et règles.
