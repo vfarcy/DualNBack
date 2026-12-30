@@ -6,7 +6,7 @@ Le jeu s'exécute dans le navigateur, sans compte ni serveur applicatif.
 
 ## Démarrer
 
-Ouvrez [index.html](index.html) dans un navigateur moderne. Aucune installation ni compilation n'est nécessaire.
+Récupérez le projet complet, puis ouvrez [index.html](index.html) dans un navigateur moderne avec JavaScript activé. Conservez les fichiers CSS et JavaScript à côté de la page : ils sont nécessaires au fonctionnement du jeu. Aucune installation ni compilation n'est nécessaire pour jouer.
 
 La page utilise les polices Cormorant Garamond et Inter, chargées depuis Google Fonts : une connexion Internet permet de les afficher, mais des polices de remplacement sont prévues. La prononciation des lettres dépend de la synthèse vocale du navigateur ; les lettres sont également affichées à l'écran.
 
@@ -18,7 +18,7 @@ Par exemple, en 2-Back, le troisième tour est comparé au premier, puis le quat
 
 ## Déroulement d'une partie
 
-1. Choisissez un niveau de **1-Back à 4-Back** et un rythme : doux (3,2 s), normal (2,6 s) ou rapide (2 s) entre les tours.
+1. Choisissez un niveau de **1-Back à 4-Back** et un rythme : doux (3,2 s), normal (2,6 s) ou rapide (2 s) entre les tours. Par défaut, le jeu utilise 2-Back au rythme normal.
 2. Cliquez sur **Ouvrir le carnet**. Une partie complète comporte 20 tours.
 3. Mémorisez les N premiers tours : aucune comparaison n'est encore possible et les réponses sont ignorées.
 4. Dès le tour N + 1, comparez la position et la lettre à celles d'il y a N tours. Signalez chaque correspondance avant le tour suivant. S'il n'y en a pas, ne faites rien.
@@ -64,21 +64,27 @@ Le message final présente la moyenne des deux pourcentages, arrondie à l'entie
 
 ## Publication GitHub Pages
 
-Le workflow [Déployer le jeu](.github/workflows/deploy.yml) publie `index.html` sur GitHub Pages. Chaque push sur la branche `main` déclenche automatiquement la préparation et le déploiement du site :
+Le workflow [Déployer le jeu](.github/workflows/deploy.yml) se déclenche à chaque push sur `main`. Il exécute les tests avec Node.js 22, prépare `index.html` et ses fichiers CSS et JavaScript, puis les déploie sur GitHub Pages si les étapes précédentes réussissent.
+
+Par exemple, pour envoyer les fichiers du jeu :
 
 ```sh
-git add index.html
+git add index.html styles.css game.js services.js app.js
 git commit -m "Mettre à jour le jeu"
 git push origin main
 ```
 
-Dans les paramètres **Pages** du dépôt, la source doit être réglée sur **GitHub Actions**. Le suivi est disponible dans l'onglet **Actions**, sous « Déployer le jeu » ; le workflow peut aussi y être lancé manuellement. Une fois le déploiement terminé, le jeu est accessible à l'adresse <https://vfarcy.github.io/DualNBack/>. Les modifications sur une autre branche ne sont pas publiées tant qu'elles ne sont pas intégrées à `main`.
+Ajoutez également les autres fichiers modifiés, comme les tests ou le workflow, si nécessaire. Dans les paramètres **Pages** du dépôt, la source doit être réglée sur **GitHub Actions**. Le suivi est disponible dans l'onglet **Actions**, sous « Déployer le jeu » ; le workflow peut aussi y être lancé manuellement.
+
+Après un déploiement réussi, le jeu est accessible à l'adresse <https://vfarcy.github.io/DualNBack/>. Si le workflow est en attente ou échoue, consultez son état dans **Actions** : le site ne sera pas mis à jour tant que le déploiement n'aura pas réussi. Les modifications sur une autre branche ne sont pas publiées tant qu'elles ne sont pas intégrées à `main`.
 
 Le pied de page indique la date et l'heure du build en heure de Paris. Elles sont ajoutées au fichier publié par le workflow ; lors d'une ouverture directe du fichier local, la date du build n'est pas disponible.
 
 ## Tests
 
-Avec Node.js 18 ou une version ultérieure, exécutez `node --test` à la racine du projet. Les tests utilisent uniquement les modules intégrés à Node.js et sont également exécutés avant le déploiement.
+Avec Node.js 18 ou une version ultérieure, exécutez `node --test` à la racine du projet. Aucune installation de dépendances n'est nécessaire : les tests utilisent les modules intégrés à Node.js.
+
+Ils vérifient notamment le redémarrage rapide, le décompte des réponses et des erreurs, les quatre niveaux et le bilan sans correspondance. Les interactions sont testées avec une interface simulée, sans moteur de navigateur ; le workflow les exécute avant chaque déploiement.
 
 ## Structure
 
