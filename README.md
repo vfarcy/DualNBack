@@ -1,4 +1,4 @@
-# Le carnet des souvenirs — Dual N-Back
+# Les échos de nos cœurs — Dual N-Back
 
 Dans l'univers de [Lovedoku](https://github.com/vfarcy/Lovedoku), B. et V. feuillettent le carnet de leurs rendez-vous secrets. Ce jeu de mémoire invite à retrouver les positions et les lettres qui reviennent au fil de leurs souvenirs.
 
