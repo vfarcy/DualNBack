@@ -76,8 +76,16 @@ Dans les paramètres **Pages** du dépôt, la source doit être réglée sur **G
 
 Le pied de page indique la date et l'heure du build en heure de Paris. Elles sont ajoutées au fichier publié par le workflow ; lors d'une ouverture directe du fichier local, la date du build n'est pas disponible.
 
+## Tests
+
+Avec Node.js 18 ou une version ultérieure, exécutez `node --test` à la racine du projet. Les tests utilisent uniquement les modules intégrés à Node.js et sont également exécutés avant le déploiement.
+
 ## Structure
 
-- [index.html](index.html) : interface, styles, guide et logique du jeu.
+- [index.html](index.html) et [styles.css](styles.css) : interface, guide et présentation.
+- [game.js](game.js) : règles, déroulement des tours et calcul du bilan.
+- [services.js](services.js) : temporisation et synthèse vocale.
+- [app.js](app.js) : coordination entre le jeu et l'interface.
+- [tests/game.test.js](tests/game.test.js) : tests des règles et des interactions.
 - [.github/workflows/deploy.yml](.github/workflows/deploy.yml) : déploiement automatique sur GitHub Pages.
 - [README.md](README.md) : présentation et règles.

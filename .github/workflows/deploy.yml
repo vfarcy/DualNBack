@@ -18,12 +18,18 @@ jobs:
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Tester le jeu
+        run: node --test
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
       - name: Préparer le site
         run: |
           mkdir _site
-          cp index.html _site
+          cp index.html styles.css game.js services.js app.js _site
           cd _site
           grep -Fq '__BUILD_TIMESTAMP__' index.html
           sed -i "s|__BUILD_TIMESTAMP__|$(date -u '+%Y-%m-%dT%H:%M:%SZ')|g" index.html
