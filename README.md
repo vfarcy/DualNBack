@@ -65,6 +65,7 @@ Le message final présente la moyenne des deux pourcentages, arrondie à l'entie
 ## Publication GitHub Pages
 
 Le workflow [Déployer le jeu](.github/workflows/deploy.yml) se déclenche à chaque push sur `main`. Il exécute les tests avec Node.js 22, prépare `index.html` et ses fichiers CSS et JavaScript, puis les déploie sur GitHub Pages si les étapes précédentes réussissent.
+Un nouveau lancement annule l'exécution précédente du même groupe afin de privilégier la version la plus récente.
 
 Par exemple, pour envoyer les fichiers du jeu :
 
