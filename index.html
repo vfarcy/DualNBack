@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Les souvenirs secrets de B. &amp; V. — Dual N-Back</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --burgundy: #6b1d3a;
+      --burgundy-dark: #491126;
+      --rose-gold: #c67d63;
+      --cream: #fcf8f3;
+      --paper: #fffdf9;
+      --good: #2e7d5b;
+      --bad: #b83a4b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", sans-serif;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(244, 194, 194, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(212, 175, 55, 0.14) 0%, transparent 48%),
+        radial-gradient(rgba(107, 29, 58, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: #2b1820;
+      min-height: 100vh;
+    }
+
+    .site-header {
+      border-bottom: 1px solid rgba(198, 125, 99, 0.3);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .monogram {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(252, 211, 77, 0.4);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #6b1d3a, #a8385d);
+      color: #fffbeb;
+      box-shadow: 0 4px 8px rgba(73, 17, 38, 0.2);
+      font: italic 700 1.15rem "Cormorant Garamond", Georgia, serif;
+    }
+
+    .header-title {
+      margin: 0;
+      color: var(--burgundy-dark);
+      font: 700 1.45rem "Cormorant Garamond", Georgia, serif;
+      line-height: 1.1;
+    }
+
+    .header-subtitle {
+      margin: 3px 0 0;
+      color: #786b68;
+      font-size: 0.75rem;
+    }
+
+    .app {
+      width: min(100% - 32px, 620px);
+      margin: 36px auto;
+      padding: clamp(20px, 5vw, 36px);
+      text-align: center;
+      background: linear-gradient(180deg, #fffefb 0%, #fcf6ef 100%);
+      border: 1px solid rgba(198, 125, 99, 0.35);
+      border-radius: 1.25rem;
+      box-shadow: 0 12px 32px -12px rgba(73, 17, 38, 0.14), 0 2px 6px rgba(107, 29, 58, 0.05);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--rose-gold);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1, .summary h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      color: var(--burgundy-dark);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 7vw, 3rem);
+      line-height: 1;
+    }
+
+    .subtitle {
+      max-width: 440px;
+      margin: 12px auto 0;
+      color: #786b68;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .divider {
+      margin: 20px 0 0;
+      color: var(--rose-gold);
+      font-size: 0.8rem;
+    }
+
+    .guide {
+      margin-top: 20px;
+      border: 1px solid rgba(198, 125, 99, 0.35);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.75);
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #5f5050;
+    }
+
+    .guide > summary {
+      padding: 12px 16px;
+      color: var(--burgundy);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .guide-content {
+      padding: 0 16px 16px;
+    }
+
+    .guide h2, .guide h3 {
+      margin: 16px 0 6px;
+      color: var(--burgundy-dark);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      line-height: 1.2;
+    }
+
+    .guide h2 { font-size: 1.35rem; }
+    .guide h3 { font-size: 1.15rem; }
+    .guide p { margin: 6px 0; }
+    .guide ol, .guide ul { margin: 6px 0; padding-left: 20px; }
+    .guide li + li { margin-top: 5px; }
+
+    .guide-example {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .example-card {
+      padding: 8px 4px;
+      border: 1px solid #e8c7c7;
+      border-radius: 10px;
+      background: #fffaf8;
+      text-align: center;
+      font-size: 0.72rem;
+      line-height: 1.4;
+    }
+
+    .example-card strong {
+      display: block;
+      color: var(--burgundy);
+    }
+
+    .example-grid {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      margin: 6px auto;
+      border: 1px solid #dcbab5;
+      background-color: #f4e3df;
+      background-image: linear-gradient(to right, transparent calc(100% - 1px), #dcbab5 0),
+        linear-gradient(to bottom, transparent calc(100% - 1px), #dcbab5 0);
+      background-size: 33.333% 33.333%;
+    }
+
+    .example-grid::after {
+      content: "♥";
+      position: absolute;
+      left: calc(var(--column) * 33.333%);
+      top: calc(var(--row) * 33.333%);
+      width: 33.333%;
+      height: 33.333%;
+      display: grid;
+      place-items: center;
+      background: var(--burgundy);
+      color: white;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+
+    .controls-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0 24px;
+      font-size: 0.8rem;
+    }
+
+    .controls-top label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 241, 242, 0.9);
+      border: 1px solid rgba(198, 125, 99, 0.25);
+      padding: 7px 10px;
+      border-radius: 12px;
+      color: var(--burgundy);
+      font-weight: 600;
+    }
+
+    select {
+      border: 1px solid #e8c7c7;
+      background: #fff;
+      color: var(--burgundy);
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #786b68;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .status-bar strong {
+      color: var(--burgundy);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      max-width: 340px;
+      margin: 0 auto 18px;
+      padding: 6px;
+      border: 1px solid rgba(198, 125, 99, 0.55);
+      border-radius: 1.25rem;
+      background: linear-gradient(145deg, #f8eddd 0%, #fffdfa 48%, #f5e8d9 100%);
+      box-shadow: 0 14px 28px -20px rgba(73, 17, 38, 0.5), inset 0 1px rgba(255, 255, 255, 0.9);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      background: #f4e3df;
+      border: 1px solid rgba(198, 125, 99, 0.28);
+      border-radius: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: italic 700 clamp(1.3rem, 5vw, 1.9rem) "Cormorant Garamond", Georgia, serif;
+      color: transparent;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cell.active {
+      background: linear-gradient(135deg, #6b1d3a, #a8385d);
+      color: #fffdf9;
+      border-color: var(--burgundy);
+      box-shadow: inset 0 0 18px rgba(225, 29, 72, 0.32), 0 0 12px rgba(244, 63, 94, 0.28);
+    }
+
+    .letter-pill {
+      display: inline-block;
+      min-height: 24px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--burgundy);
+      margin-bottom: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-match {
+      background: #fff;
+      color: var(--burgundy);
+      border: 1px solid #e8c7c7;
+    }
+
+    .btn-match:hover:not(:disabled) {
+      background: #fff1f2;
+    }
+
+    .btn-match.pressed {
+      background: var(--burgundy);
+      color: #fff;
+      border-color: var(--burgundy);
+    }
+
+    .btn-match.correct {
+      background: var(--good);
+      color: #fff;
+      border-color: var(--good);
+    }
+
+    .btn-match.wrong {
+      background: var(--bad);
+      color: #fff;
+      border-color: var(--bad);
+    }
+
+    .btn-match:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--burgundy);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(107, 29, 58, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--burgundy-dark);
+    }
+
+    .summary {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #fff1f2;
+      border: 1px solid #e8c7c7;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .summary.visible {
+      display: block;
+    }
+
+    .summary h2 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stat {
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e8c7c7;
+    }
+
+    .hint {
+      margin: 20px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid rgba(198, 125, 99, 0.25);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: #786b68;
+    }
+
+    kbd {
+      background: #fff1f2;
+      border: 1px solid #e8c7c7;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.75rem;
+      color: var(--burgundy);
+    }
+
+    button:focus-visible, select:focus-visible, .guide > summary:focus-visible {
+      outline: 2px solid var(--burgundy);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      .header-inner { padding: 12px 16px; }
+      .header-title { font-size: 1.2rem; }
+      .header-subtitle { display: none; }
+      .app { margin: 20px auto; }
+      .action-buttons { gap: 8px; }
+      button { padding: 12px 8px; font-size: 0.85rem; }
+      .guide-example { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="monogram" aria-hidden="true">B&amp;V</div>
+      <div>
+        <p class="header-title">Les rendez-vous secrets de B. &amp; V.</p>
+        <p class="header-subtitle">Un jeu d'amour et de mémoire, dans l'univers de Lovedoku</p>
+      </div>
+    </div>
+  </header>
+  <main class="app">
+    <p class="eyebrow">Un nouveau rendez-vous &middot; Dual N-Back</p>
+    <h1>Le carnet des souvenirs</h1>
+    <p class="subtitle">Au fil de leurs rendez-vous, B. et V. collectionnent les instants précieux. Saurez-vous retrouver les lieux et les lettres qui reviennent dans leur histoire&nbsp;?</p>
+    <div class="divider" aria-hidden="true">✦ &nbsp; ♥ &nbsp; ✦</div>
+
+    <details class="guide">
+      <summary>✦ Guide de jeu : comment retrouver leurs souvenirs&nbsp;?</summary>
+      <div class="guide-content">
+        <h2>Un carnet, deux mémoires</h2>
+        <p>Imaginez B. et V. qui feuillettent le carnet de leurs rendez-vous secrets. Chaque souvenir fait briller un lieu sur la grille et porte une lettre, comme un petit mot échangé entre eux.</p>
+        <p>Votre mission&nbsp;: reconnaître les lieux <strong>et</strong> les lettres qui reviennent. C'est le «&nbsp;dual&nbsp;» de Dual N-Back&nbsp;: on suit deux suites en même temps.</p>
+
+        <h3>Les étapes d'une partie</h3>
+        <ol>
+          <li><strong>Préparer le rendez-vous&nbsp;:</strong> choisissez le niveau <strong>N</strong> et le rythme, puis ouvrez le carnet. Une partie complète compte 20 souvenirs. Le rythme détermine le temps entre deux tours&nbsp;: 3,2, 2,6 ou 2 secondes.</li>
+          <li><strong>Mémoriser les premiers souvenirs&nbsp;:</strong> à chaque tour, une case s'éclaire brièvement et une lettre est prononcée et affichée. Pendant les N premiers tours, retenez-les sans répondre&nbsp;: il n'y a pas encore de souvenir à comparer et les réponses sont ignorées.</li>
+          <li><strong>Comparer les souvenirs&nbsp;:</strong> à partir du tour N&nbsp;+&nbsp;1, comparez la position et la lettre avec celles d'<strong>il y a N tours</strong>. En 1-Back, comparez au tour précédent&nbsp;; en 2-Back, à celui d'il y a deux tours, et ainsi de suite.</li>
+          <li><strong>Signaler les retrouvailles&nbsp;:</strong> avant le tour suivant, appuyez sur <kbd>A</kbd> ou <strong>Position</strong> si la case est la même, et sur <kbd>L</kbd> ou <strong>Son</strong> si la lettre est la même. Les deux peuvent correspondre&nbsp;: utilisez alors les deux commandes. S'il n'y a pas de correspondance, ne faites rien.</li>
+          <li><strong>Découvrir le bilan&nbsp;:</strong> après le 20<sup>e</sup> tour, le carnet affiche les résultats pour la position et le son. Vous pouvez aussi le refermer avant la fin&nbsp;: la partie s'arrête sans bilan et la prochaine ouverture démarre une nouvelle partie.</li>
+        </ol>
+        <p>Pour chaque tour, seule la première réponse de chaque type est prise en compte. Le bouton devient vert si la réponse est correcte, rouge en cas de fausse alerte.</p>
+
+        <h3>Un rendez-vous en 2-Back</h3>
+        <p>B. et V. se remémorent quatre instants. Le cœur indique la case éclairée&nbsp;:</p>
+        <div class="guide-example">
+          <div class="example-card">
+            <strong>Tour 1</strong>
+            <div class="example-grid" style="--column: 0; --row: 0" aria-hidden="true"></div>
+            Haut gauche<br />Lettre B
+          </div>
+          <div class="example-card">
+            <strong>Tour 2</strong>
+            <div class="example-grid" style="--column: 1; --row: 1" aria-hidden="true"></div>
+            Centre<br />Lettre V
+          </div>
+          <div class="example-card">
+            <strong>Tour 3</strong>
+            <div class="example-grid" style="--column: 0; --row: 0" aria-hidden="true"></div>
+            Haut gauche<br />Lettre V
+          </div>
+          <div class="example-card">
+            <strong>Tour 4</strong>
+            <div class="example-grid" style="--column: 2; --row: 2" aria-hidden="true"></div>
+            Bas droite<br />Lettre V
+          </div>
+        </div>
+        <p>Au <strong>tour 3</strong>, comparez au tour 1&nbsp;: le lieu est identique, mais pas la lettre. Appuyez seulement sur <kbd>A</kbd>. Au <strong>tour 4</strong>, comparez au tour 2&nbsp;: seule la lettre V revient. Appuyez seulement sur <kbd>L</kbd>.</p>
+
+        <h3>Comment les points sont-ils comptés&nbsp;?</h3>
+        <ul>
+          <li><strong>Correspondance retrouvée&nbsp;:</strong> une réponse correcte rapporte 1 point. Si la position et la lettre correspondent toutes les deux et que vous les signalez, vous gagnez 2 points.</li>
+          <li><strong>Correspondance manquée&nbsp;:</strong> si vous ne signalez pas une correspondance avant le tour suivant, elle est comptée comme manquée, sans retrait de point.</li>
+          <li><strong>Fausse alerte&nbsp;:</strong> si vous répondez alors qu'il n'y a pas de correspondance pour ce type, une erreur est comptée, sans retrait de point. Ne pas répondre quand il n'y a pas de correspondance n'est pas une erreur.</li>
+        </ul>
+        <p>Le score «&nbsp;Retrouvailles&nbsp;» additionne les points des deux types. En 2-Back, les deux premiers tours ne sont pas notés&nbsp;: le maximum théorique est donc de 18&nbsp;×&nbsp;2&nbsp;=&nbsp;36 points, si chaque type correspond à chaque tour restant.</p>
+
+        <h3>Lire le bilan</h3>
+        <p>Pour la position comme pour le son, le bilan affiche le nombre de correspondances retrouvées sur le nombre total de correspondances, puis les fausses alertes. Le pourcentage est calculé ainsi&nbsp;: <strong>retrouvées ÷ (retrouvées + manquées) × 100</strong>, arrondi à l'entier.</p>
+        <p>Par exemple, «&nbsp;Position&nbsp;: 75&nbsp;% (3/4, 1 err.)&nbsp;» signifie 3 correspondances retrouvées sur 4, donc 1 manquée, et 1 fausse alerte. Ces 3 réponses correctes contribuent 3 points au score.</p>
+        <p>Les fausses alertes sont affichées séparément&nbsp;: elles ne réduisent ni le score ni le pourcentage. S'il n'y a aucune correspondance dans une catégorie, son pourcentage est fixé à 100&nbsp;%, même en cas de fausse alerte. Le résultat moyen est la moyenne des deux pourcentages affichés, arrondie dans le message final.</p>
+      </div>
+    </details>
+
+    <section class="controls-top">
+      <label>
+        Niveau N :
+        <select id="levelSelect">
+          <option value="1">1-Back</option>
+          <option value="2" selected>2-Back</option>
+          <option value="3">3-Back</option>
+          <option value="4">4-Back</option>
+        </select>
+      </label>
+      <label>
+        Rythme :
+        <select id="speedSelect">
+          <option value="3200">Doux (3,2 s)</option>
+          <option value="2600" selected>Normal (2,6 s)</option>
+          <option value="2000">Rapide (2,0 s)</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="status-bar">
+      <span>Souvenir : <strong id="trialCounter">0 / 20</strong></span>
+      <span>Retrouvailles : <strong id="scoreDisplay">0</strong></span>
+    </div>
+
+    <div class="grid" id="grid" aria-label="Grille 3 par 3">
+      <div class="cell" data-index="0">B♥V</div>
+      <div class="cell" data-index="1">B♥V</div>
+      <div class="cell" data-index="2">B♥V</div>
+      <div class="cell" data-index="3">B♥V</div>
+      <div class="cell" data-index="4">B♥V</div>
+      <div class="cell" data-index="5">B♥V</div>
+      <div class="cell" data-index="6">B♥V</div>
+      <div class="cell" data-index="7">B♥V</div>
+      <div class="cell" data-index="8">B♥V</div>
+    </div>
+
+    <div class="letter-pill" id="letterDisplay" aria-live="polite">Prêt à ouvrir le carnet</div>
+
+    <div class="action-buttons">
+      <button class="btn-match" id="posBtn" disabled>Position (<kbd>A</kbd>)</button>
+      <button class="btn-match" id="audioBtn" disabled>Son (<kbd>L</kbd>)</button>
+    </div>
+
+    <button class="btn-primary" id="startBtn">Ouvrir le carnet</button>
+
+    <section class="summary" id="summary">
+      <h2 id="summaryTitle">Le carnet se referme</h2>
+      <p id="summaryMessage"></p>
+      <div class="summary-grid">
+        <div class="stat">Position : <strong id="posStats">—</strong></div>
+        <div class="stat">Son : <strong id="audioStats">—</strong></div>
+      </div>
+    </section>
+
+    <p class="hint">
+      Retrouvez les souvenirs : appuyez sur <kbd>A</kbd> si la position est identique à celle d'il y a N tours,
+      et sur <kbd>L</kbd> si la lettre prononcée est la même. Vous pouvez aussi utiliser les boutons.
+    </p>
+  </main>
+
+  <script>
+    const LETTERS = ["B", "V", "C", "H", "K", "L", "M", "R", "S"];
+    const TOTAL_TRIALS = 20;
+
+    const cells = Array.from(document.querySelectorAll(".cell"));
+    const levelSelect = document.getElementById("levelSelect");
+    const speedSelect = document.getElementById("speedSelect");
+    const trialCounter = document.getElementById("trialCounter");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const letterDisplay = document.getElementById("letterDisplay");
+    const posBtn = document.getElementById("posBtn");
+    const audioBtn = document.getElementById("audioBtn");
+    const startBtn = document.getElementById("startBtn");
+    const summary = document.getElementById("summary");
+    const summaryTitle = document.getElementById("summaryTitle");
+    const summaryMessage = document.getElementById("summaryMessage");
+    const posStats = document.getElementById("posStats");
+    const audioStats = document.getElementById("audioStats");
+
+    let n = 2;
+    let intervalMs = 2600;
+    let running = false;
+    let timer = null;
+    let sequence = [];
+    let currentIndex = -1;
+    let answeredPos = false;
+    let answeredAudio = false;
+    let score = 0;
+
+    let stats = {
+      posHits: 0, posMisses: 0, posFalse: 0,
+      audioHits: 0, audioMisses: 0, audioFalse: 0
+    };
+
+    function speak(letter) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(letter);
+      utterance.lang = "fr-FR";
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function generateSequence(length, nLevel) {
+      const seq = [];
+      for (let i = 0; i < length; i++) {
+        let pos = Math.floor(Math.random() * 9);
+        let letter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+
+        if (i >= nLevel && Math.random() < 0.32) {
+          pos = seq[i - nLevel].pos;
+        }
+        if (i >= nLevel && Math.random() < 0.32) {
+          letter = seq[i - nLevel].letter;
+        }
+        seq.push({ pos, letter });
+      }
+      return seq;
+    }
+
+    function clearCells() {
+      cells.forEach((cell) => cell.classList.remove("active"));
+    }
+
+    function resetButtons() {
+      [posBtn, audioBtn].forEach((btn) => {
+        btn.classList.remove("pressed", "correct", "wrong");
+      });
+    }
+
+    function evaluatePreviousTrial() {
+      if (currentIndex < n) return;
+      const cur = sequence[currentIndex];
+      const prev = sequence[currentIndex - n];
+      const isPosMatch = cur.pos === prev.pos;
+      const isAudioMatch = cur.letter === prev.letter;
+
+      if (isPosMatch && !answeredPos) stats.posMisses++;
+      if (isAudioMatch && !answeredAudio) stats.audioMisses++;
+    }
+
+    function nextTrial() {
+      if (currentIndex >= 0) {
+        evaluatePreviousTrial();
+      }
+
+      currentIndex++;
+      if (currentIndex >= TOTAL_TRIALS) {
+        endSession();
+        return;
+      }
+
+      answeredPos = false;
+      answeredAudio = false;
+      resetButtons();
+      clearCells();
+
+      const item = sequence[currentIndex];
+      trialCounter.textContent = `${currentIndex + 1} / ${TOTAL_TRIALS}`;
+      cells[item.pos].classList.add("active");
+      letterDisplay.textContent = `Lettre : ${item.letter}`;
+      speak(item.letter);
+
+      setTimeout(() => {
+        if (running) clearCells();
+      }, Math.min(900, intervalMs * 0.45));
+    }
+
+    function handleGuess(type) {
+      if (!running || currentIndex < n) return;
+
+      const cur = sequence[currentIndex];
+      const prev = sequence[currentIndex - n];
+
+      if (type === "pos") {
+        if (answeredPos) return;
+        answeredPos = true;
+        const ok = cur.pos === prev.pos;
+        posBtn.classList.add(ok ? "correct" : "wrong");
+        if (ok) {
+          stats.posHits++;
+          score++;
+        } else {
+          stats.posFalse++;
+        }
+      } else {
+        if (answeredAudio) return;
+        answeredAudio = true;
+        const ok = cur.letter === prev.letter;
+        audioBtn.classList.add(ok ? "correct" : "wrong");
+        if (ok) {
+          stats.audioHits++;
+          score++;
+        } else {
+          stats.audioFalse++;
+        }
+      }
+
+      scoreDisplay.textContent = score;
+    }
+
+    function startSession() {
+      n = parseInt(levelSelect.value, 10);
+      intervalMs = parseInt(speedSelect.value, 10);
+      sequence = generateSequence(TOTAL_TRIALS, n);
+      currentIndex = -1;
+      score = 0;
+      stats = {
+        posHits: 0, posMisses: 0, posFalse: 0,
+        audioHits: 0, audioMisses: 0, audioFalse: 0
+      };
+
+      running = true;
+      scoreDisplay.textContent = "0";
+      summary.classList.remove("visible");
+      posBtn.disabled = false;
+      audioBtn.disabled = false;
+      levelSelect.disabled = true;
+      speedSelect.disabled = true;
+      startBtn.textContent = "Refermer le carnet";
+
+      nextTrial();
+      timer = setInterval(nextTrial, intervalMs);
+    }
+
+    function stopSession() {
+      running = false;
+      clearInterval(timer);
+      timer = null;
+      clearCells();
+      resetButtons();
+      posBtn.disabled = true;
+      audioBtn.disabled = true;
+      levelSelect.disabled = false;
+      speedSelect.disabled = false;
+      startBtn.textContent = "Ouvrir le carnet";
+      letterDisplay.textContent = "Le carnet est refermé";
+    }
+
+    function endSession() {
+      stopSession();
+      letterDisplay.textContent = "Tous les souvenirs ont défilé";
+
+      const totalPos = stats.posHits + stats.posMisses;
+      const totalAudio = stats.audioHits + stats.audioMisses;
+      const posPct = totalPos ? Math.round((stats.posHits / totalPos) * 100) : 100;
+      const audioPct = totalAudio ? Math.round((stats.audioHits / totalAudio) * 100) : 100;
+
+      posStats.textContent = `${posPct}% (${stats.posHits}/${totalPos}, ${stats.posFalse} err.)`;
+      audioStats.textContent = `${audioPct}% (${stats.audioHits}/${totalAudio}, ${stats.audioFalse} err.)`;
+
+      const avg = (posPct + audioPct) / 2;
+      if (avg >= 80) {
+        summaryTitle.textContent = "Les souvenirs se rejoignent";
+        summaryMessage.textContent = n < 4
+          ? `Belle harmonie (${Math.round(avg)}%) ! B. et V. sont prêts pour le niveau ${n + 1}-Back.`
+          : `Belle harmonie (${Math.round(avg)}%) ! B. et V. ont retrouvé leurs souvenirs au plus haut niveau.`;
+      } else if (avg >= 55) {
+        summaryTitle.textContent = "Une histoire qui se dessine";
+        summaryMessage.textContent = `Résultat moyen de ${Math.round(avg)}%. Un autre rendez-vous aidera B. et V. à retrouver leurs souvenirs.`;
+      } else {
+        summaryTitle.textContent = "Chaque histoire a son rythme";
+        summaryMessage.textContent = `Résultat moyen de ${Math.round(avg)}%. Essayez un rythme plus doux pour retrouver vos repères.`;
+      }
+
+      summary.classList.add("visible");
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (running) stopSession();
+      else startSession();
+    });
+
+    posBtn.addEventListener("click", () => handleGuess("pos"));
+    audioBtn.addEventListener("click", () => handleGuess("audio"));
+
+    window.addEventListener("keydown", (e) => {
+      if (!running) return;
+      const key = e.key.toLowerCase();
+      if (key === "a") handleGuess("pos");
+      if (key === "l") handleGuess("audio");
+    });
+  </script>
+</body>
+</html>
