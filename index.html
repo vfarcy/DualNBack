@@ -406,6 +406,13 @@
       color: #786b68;
     }
 
+    .site-footer {
+      padding: 0 16px 24px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #786b68;
+    }
+
     kbd {
       background: #fff1f2;
       border: 1px solid #e8c7c7;
@@ -566,7 +573,24 @@
     </p>
   </main>
 
+  <footer class="site-footer">
+    <p id="buildInfo" data-build-time="__BUILD_TIMESTAMP__">Date du build indisponible (version locale)</p>
+  </footer>
+
   <script>
+    const buildInfo = document.getElementById("buildInfo");
+    const buildTime = buildInfo.dataset.buildTime;
+    if (buildTime && !buildTime.startsWith("__")) {
+      const buildDate = new Date(buildTime);
+      buildInfo.textContent = Number.isNaN(buildDate.getTime())
+        ? "Date du build invalide"
+        : `Build du ${new Intl.DateTimeFormat("fr-FR", {
+            dateStyle: "long",
+            timeStyle: "medium",
+            timeZone: "Europe/Paris"
+          }).format(buildDate)} (heure de Paris)`;
+    }
+
     const LETTERS = ["B", "V", "C", "H", "K", "L", "M", "R", "S"];
     const TOTAL_TRIALS = 20;
 

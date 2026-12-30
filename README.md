@@ -74,6 +74,8 @@ git push origin main
 
 Dans les paramètres **Pages** du dépôt, la source doit être réglée sur **GitHub Actions**. Le suivi est disponible dans l'onglet **Actions**, sous « Déployer le jeu » ; le workflow peut aussi y être lancé manuellement. Une fois le déploiement terminé, le jeu est accessible à l'adresse <https://vfarcy.github.io/DualNBack/>. Les modifications sur une autre branche ne sont pas publiées tant qu'elles ne sont pas intégrées à `main`.
 
+Le pied de page indique la date et l'heure du build en heure de Paris. Elles sont ajoutées au fichier publié par le workflow ; lors d'une ouverture directe du fichier local, la date du build n'est pas disponible.
+
 ## Structure
 
 - [index.html](index.html) : interface, styles, guide et logique du jeu.
