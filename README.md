@@ -62,6 +62,18 @@ Le pourcentage est arrondi à l'entier. Par exemple, **75 % (3/4, 1 err.)** sign
 
 Le message final présente la moyenne des deux pourcentages, arrondie à l'entier.
 
+## Publication GitHub Pages
+
+GitHub Pages est configuré pour publier le contenu de la racine de la branche `main`. Chaque push sur cette branche déclenche automatiquement la construction et le déploiement du site, notamment de `index.html` :
+
+```sh
+git add index.html
+git commit -m "Mettre à jour le jeu"
+git push origin main
+```
+
+Le suivi de la construction et du déploiement est disponible dans l'onglet **Actions** du dépôt, sous « pages build and deployment ». Une fois le déploiement terminé, le jeu est accessible à l'adresse <https://vfarcy.github.io/DualNBack/>. Les modifications sur une autre branche ne sont pas publiées tant qu'elles ne sont pas intégrées à `main`.
+
 ## Structure
 
 - [index.html](index.html) : interface, styles, guide et logique du jeu.
